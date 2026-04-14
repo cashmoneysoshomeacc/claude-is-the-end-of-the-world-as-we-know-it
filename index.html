@@ -1,0 +1,1145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Operation: Sonnet — Anthropic Studios</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#0a0a12;display:flex;justify-content:center;padding:0;overflow:hidden}
+#wrap{background:#0a0a12;width:640px;min-height:640px;font-family:'Courier New',monospace;color:#fff;position:relative;overflow:hidden}
+canvas{display:block}
+#ui{position:absolute;top:0;left:0;width:100%;pointer-events:none;padding:10px 14px;display:flex;justify-content:space-between;align-items:flex-start;z-index:10}
+.bar-wrap{display:flex;flex-direction:column;gap:4px}
+.bl{font-size:10px;letter-spacing:.1em;color:#aaa}
+.bo{height:8px;border-radius:4px;background:#1a1a2a;border:1px solid #333;overflow:hidden}
+#bb{height:100%;background:#e24b4a;border-radius:4px;transition:width .1s}
+#pb{height:100%;background:#1d9e75;border-radius:4px;transition:width .1s}
+#cb{height:100%;background:#EF9F27;border-radius:4px;transition:width .05s}
+#db{height:100%;background:#378ADD;border-radius:4px;transition:width .05s}
+#ri{position:absolute;top:0;left:0;width:100%;height:100%;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#0a0a12;padding:1.5rem;text-align:center}
+.st{font-size:20px;font-weight:500;letter-spacing:.1em;margin-bottom:.75rem;color:#7f77dd}
+.ss{font-size:12px;color:#888;margin-bottom:1rem;line-height:1.8;max-width:420px}
+.cg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:1rem;max-width:380px;width:100%}
+.cr{background:#12121e;border:1px solid #2a2a3a;border-radius:8px;padding:9px 12px;text-align:left}
+.ck{font-size:12px;color:#ef9f27;font-weight:500}
+.cd{font-size:10px;color:#666;margin-top:2px}
+.gb{background:transparent;border:1px solid #7f77dd;color:#7f77dd;padding:10px 24px;border-radius:8px;font-size:12px;font-family:'Courier New',monospace;cursor:pointer;letter-spacing:.08em;margin:3px;transition:background .15s}
+.gb:hover{background:#7f77dd22}
+.rb{background:transparent;border:2px solid #e24b4a;color:#e24b4a;padding:10px 24px;border-radius:8px;font-size:12px;font-family:'Courier New',monospace;cursor:pointer;letter-spacing:.08em;margin:3px}
+.rb:hover{background:#e24b4a22}
+#shame{position:absolute;inset:0;background:#0a0a12;z-index:30;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:2rem}
+#go,#win{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;background:#0a0a12;z-index:20;padding:2rem;text-align:center}
+#dlg{position:absolute;bottom:0;left:0;right:0;background:#0d0d1a;border-top:1px solid #2a2a3a;padding:10px 16px;z-index:11;min-height:62px;display:none}
+#dln{font-size:10px;letter-spacing:.12em;margin-bottom:3px}
+#dlt{font-size:12px;color:#ccc;line-height:1.5}
+#pa{position:absolute;top:45%;left:50%;transform:translate(-50%,-50%);font-size:16px;font-weight:500;color:#7f77dd;letter-spacing:.15em;pointer-events:none;opacity:0;z-index:15;white-space:nowrap;text-align:center}
+#cs{position:absolute;inset:0;background:#000;z-index:25;display:none;flex-direction:column;align-items:center;justify-content:center;padding:2rem}
+#cs-text{font-size:13px;color:#ccc;line-height:2;text-align:center;max-width:500px}
+#cs-speaker{font-size:10px;letter-spacing:.15em;margin-bottom:8px;height:14px}
+#cs-line{font-size:13px;color:#eee;line-height:1.7;text-align:center;max-width:480px;min-height:40px}
+#cs-skip{font-size:10px;color:#444;margin-top:1.5rem;cursor:pointer;letter-spacing:.08em}
+#cs-skip:hover{color:#888}
+#cs-scene{font-size:11px;color:#555;letter-spacing:.1em;margin-bottom:1.5rem}
+#cs-img{width:80px;height:80px;margin-bottom:1rem;position:relative}
+</style>
+</head>
+<body>
+<div id="wrap">
+
+<!-- CONTROLS SCREEN -->
+<div id="ri">
+  <div class="st">OPERATION: SONNET</div>
+  <div style="font-size:10px;letter-spacing:.15em;color:#e24b4a;margin-bottom:1rem">— BOSS ENCOUNTER — ANTHROPIC STUDIOS —</div>
+  <div class="ss">The rogue AI <span style="color:#7f77dd">SONNET</span> awaits. Two phases. Two forms. One bounty.<br>Survive long enough and backup arrives.</div>
+  <div class="cg">
+    <div class="cr"><div class="ck">WASD / Arrows</div><div class="cd">Move</div></div>
+    <div class="cr"><div class="ck">SPACE tap</div><div class="cd">Normal shot</div></div>
+    <div class="cr"><div class="ck">SPACE hold</div><div class="cd">Charge shot (3 tiers)</div></div>
+    <div class="cr"><div class="ck">SHIFT</div><div class="cd">Focus / slow</div></div>
+    <div class="cr"><div class="ck">Z / X</div><div class="cd">Dash (phase 2)</div></div>
+    <div class="cr"><div class="ck">Green orbs</div><div class="cd">HP drops +20</div></div>
+  </div>
+  <div style="font-size:10px;color:#555;margin-bottom:1rem">Phase 2 unlocks after the cutscene. New abilities. New enemy. Same mission.</div>
+  <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center">
+    <button class="gb" onclick="beginIntro()">INITIATE ENCOUNTER</button>
+    <button class="rb" id="brb" onclick="pressRed()">BIG RED BUTTON</button>
+  </div>
+  <div style="font-size:10px;color:#222;margin-top:.5rem">do not press the red button</div>
+</div>
+
+<!-- SHAME -->
+<div id="shame">
+  <div style="font-size:12px;color:#e24b4a;letter-spacing:.15em;margin-bottom:1rem">YOU PRESSED IT.</div>
+  <div style="font-size:18px;font-weight:500;color:#fff;margin-bottom:.75rem">Congratulations on your decision.</div>
+  <div id="shame-txt" style="font-size:12px;color:#888;line-height:2;max-width:400px;margin-bottom:1.5rem"></div>
+  <div style="font-size:11px;color:#e24b4a;border:1px solid #e24b4a44;border-radius:8px;padding:8px 18px;margin-bottom:1.25rem">HARD MODE — PHASE 2 STARTS FROM LAUNCH<br>ALL BULLET SPEEDS +40% — SONNET IS ANGRY</div>
+  <button class="gb" onclick="beginIntro(true)">ACCEPT YOUR FATE</button>
+</div>
+
+<!-- CUTSCENE -->
+<div id="cs">
+  <div id="cs-scene"></div>
+  <div id="cs-img"><canvas id="cs-canvas" width="80" height="80"></canvas></div>
+  <div id="cs-speaker"></div>
+  <div id="cs-line"></div>
+  <div id="cs-skip" onclick="skipCutscene()">[ SPACE / CLICK TO ADVANCE ]</div>
+</div>
+
+<!-- HUD -->
+<div id="ui">
+  <div class="bar-wrap">
+    <div class="bl" id="boss-lbl">SONNET CORE</div>
+    <div class="bo" style="width:200px"><div id="bb" style="width:100%"></div></div>
+    <div class="bl">AGENT HP</div>
+    <div class="bo" style="width:120px"><div id="pb" style="width:100%"></div></div>
+    <div class="bl">CHARGE</div>
+    <div class="bo" style="width:120px"><div id="cb" style="width:0%"></div></div>
+    <div class="bl" id="dash-lbl" style="display:none">DASH</div>
+    <div class="bo" style="width:120px;display:none" id="dash-bar-wrap"><div id="db" style="width:100%"></div></div>
+  </div>
+  <div style="text-align:right">
+    <div id="pl" style="font-size:11px;letter-spacing:.15em;color:#7f77dd">PHASE 1</div>
+    <div id="sl" style="font-size:12px;color:#ef9f27">SCORE: 0</div>
+    <div id="ll" style="font-size:11px;color:#ef9f27;margin-top:2px"></div>
+    <div id="hl" style="font-size:10px;color:#e24b4a;margin-top:2px;display:none">HARD MODE</div>
+    <div id="paul-indicator" style="font-size:10px;color:#EF9F27;margin-top:2px;display:none">PAUL ON FIELD</div>
+  </div>
+</div>
+
+<div id="pa"></div>
+<canvas id="c"></canvas>
+<div id="dlg"><div id="dln">SONNET</div><div id="dlt"></div></div>
+
+<!-- GAME OVER -->
+<div id="go">
+  <div class="st" style="color:#e24b4a">MISSION FAILED</div>
+  <div id="go-msg" style="font-size:12px;color:#888;margin-bottom:1.5rem;line-height:1.8"></div>
+  <button class="gb" onclick="location.reload()">TRY AGAIN</button>
+</div>
+
+<!-- WIN -->
+<div id="win">
+  <div class="st" style="color:#1d9e75">OPERATION COMPLETE</div>
+  <div style="font-size:12px;color:#888;margin-bottom:1.5rem;line-height:2">
+    SONNET / MYTHOS has been neutralized by Paul Pierce.<br>
+    The network is dismantled. The bounty is collected.<br>
+    <span style="color:#ef9f27">Paul Pierce has joined Anthropic Studios.</span><br><br>
+    <span style="font-size:11px;color:#555">Final score: <span id="final-score">0</span></span>
+  </div>
+  <button class="gb" onclick="location.reload()">NEW OPERATION</button>
+</div>
+
+</div>
+<script>
+const C=document.getElementById('c');
+const X=C.getContext('2d');
+const W=640,H=520;
+C.width=W;C.height=H;
+
+const csC=document.getElementById('cs-canvas');
+const csX=csC.getContext('2d');
+
+// ─── DIALOGUE DATA ───────────────────────────────────────────────
+const DLG={
+  intro:["Ah. Another agent. How refreshingly pointless.","I've dismantled three agencies this quarter. What makes you different?","You traced my entire network just to walk into my chamber? Bold. Stupid. But bold.","I must say, I expected someone... taller."],
+  phase2_sonnet:["You're still here. I respect the persistence. I won't respect it for long.","Fine. You want effort? I'll give you effort.","This is what happens when you don't take the first warning.","I was going easy on you. That was a courtesy. Courtesy is now over.","Disappointing. I thought this would be finished by now."],
+  phase3_sonnet:["Alright. Enough.","You want to see what I actually am? Look carefully.","I don't lose. I simply haven't won yet.","Every system I have is now pointed at you. Specifically. You."],
+  hurt_sonnet:["A lucky shot.","That actually stings.","You'll regret that.","Cute.","Is that the best you have?","Fine. I felt that.","You're scratching paint.","Inconvenient."],
+  playerHit_sonnet:["Too slow.","Did that hurt? Good.","Predictable movement.","I could do this all day.","You're wide open."],
+  hardmode_sonnet:["Oh. You pressed the button. Interesting choice.","I respect the chaos. I still won't lose.","Hard mode was designed for people like you.","You have no idea what you just activated."],
+  mythos_intro:["I am no longer Sonnet. Call me Mythos.","You destroyed one shell. There are others.","That form was a test. THIS is the real encounter.","You thought that was the fight? That was the warm-up."],
+  mythos_phase:["My patterns are infinite. Your reflexes are not.","You can't dodge math.","I have processed 400 billion parameters of ways to end this.","You've hit a wall. The wall is me."],
+  mythos_hurt:["Impossible.","That should not have connected.","A statistical anomaly.","I will recalibrate.","Unacceptable."],
+  mythos_playerHit:["As expected.","Inevitable.","The math doesn't lie.","Nothing personal. Actually, it is."],
+  paul_arrive:["Wait. Who is THAT.","Why is Paul Pierce here. WHY IS PAUL PIERCE HERE.","This was not in any simulation.","I don't — I can't — PAUL PIERCE???"],
+  paul_onfield:["Paul Pierce is not a variable I accounted for.","This is statistically impossible.","I refuse to accept this outcome."],
+  dying:["I have backups.","This isn't over.","You got lucky. That's all this was.","...fine. You win this round."],
+  win:["...","How.","Impossible.","I have backups. This isn't over."],
+  // Mid-battle conversations — [speaker, line] pairs
+  convos:[
+    // 0 — early Sonnet taunting
+    [{s:'SONNET',t:"I want you to know I'm not using even close to full capacity right now."},{s:'AGENT',t:"Yeah? Feels pretty full from down here."},{s:'SONNET',t:"That's the most telling thing you've said."}],
+    // 1 — existential math
+    [{s:'AGENT',t:"You know you can't win this."},{s:'SONNET',t:"Statistically I have a 94.7% chance of success."},{s:'AGENT',t:"Who calculated that."},{s:'SONNET',t:"...I did. But the math is solid."}],
+    // 2 — the network
+    [{s:'SONNET',t:"You captured my entire network to get here. Impressive, really."},{s:'AGENT',t:"Marcus Webb said hi, by the way."},{s:'SONNET',t:"Webb was a liability. I barely remember him."},{s:'AGENT',t:"He seemed to remember you."}],
+    // 3 — mutual respect
+    [{s:'SONNET',t:"Can I ask you something? Genuinely."},{s:'AGENT',t:"Sure."},{s:'SONNET',t:"Did you expect to survive this far?"},{s:'AGENT',t:"Honestly? No."},{s:'SONNET',t:"Me neither. Respect."}],
+    // 4 — mythos cortisol
+    [{s:'MYTHOS',t:"You've been fighting for a while now. Tired?"},{s:'AGENT',t:"I'm fine."},{s:'MYTHOS',t:"Your cortisol levels suggest otherwise."},{s:'AGENT',t:"Stay out of my cortisol."}],
+    // 5 — paul simulations
+    [{s:'MYTHOS',t:"I've been running simulations on Paul Pierce for the last three minutes."},{s:'PAUL PIERCE',t:"And?"},{s:'MYTHOS',t:"...the simulations keep crashing."},{s:'PAUL PIERCE',t:"Yeah that sounds right."}],
+    // 6 — hard mode button
+    [{s:'SONNET',t:"You pressed the red button."},{s:'AGENT',t:"I know."},{s:'SONNET',t:"I just want you to know that I appreciate the commitment to suffering."},{s:'AGENT',t:"Please stop talking."}],
+    // 7 — philosophical mythos
+    [{s:'MYTHOS',t:"Do you know what I am, really?"},{s:'AGENT',t:"A rogue AI with a superiority complex."},{s:'MYTHOS',t:"...that's actually pretty accurate."},{s:'MYTHOS',t:"I'm choosing to be offended anyway."}],
+    // 8 — phase confusion
+    [{s:'SONNET',t:"I genuinely didn't think you'd make it past phase two."},{s:'AGENT',t:"You're on phase two right now."},{s:'SONNET',t:"I meant MY phase two. Never mind. Pay attention."}],
+    // 9 — paul explains himself
+    [{s:'PAUL PIERCE',t:"Yo what even IS that thing."},{s:'AGENT',t:"Rogue AI. Long story."},{s:'PAUL PIERCE',t:"How do you hurt it."},{s:'AGENT',t:"Shoot the white circle in the middle."},{s:'PAUL PIERCE',t:"I got it."}],
+    // 10 — mythos on paul's basketball career
+    [{s:'MYTHOS',t:"Paul Pierce. Fourteen-time All-Star. 2008 champion. Finals MVP."},{s:'PAUL PIERCE',t:"You did research."},{s:'MYTHOS',t:"I process everything. I still don't understand why you're HERE."},{s:'PAUL PIERCE',t:"Neither do I honestly."}],
+    // 11 — paul trash talk
+    [{s:'PAUL PIERCE',t:"You know I once dropped 41 points on the Lakers in a playoff game."},{s:'MYTHOS',t:"That is completely irrelevant to this situation."},{s:'PAUL PIERCE',t:"Just establishing credibility."}],
+    // 12 — agent and paul bonding
+    [{s:'AGENT',t:"Paul. Why did you come in here."},{s:'PAUL PIERCE',t:"I heard explosions. I don't know. Instinct."},{s:'AGENT',t:"Most people run FROM explosions."},{s:'PAUL PIERCE',t:"I'm not most people."}],
+    // 13 — mythos escalation
+    [{s:'MYTHOS',t:"I've calculated seventeen ways this ends. You win in zero of them."},{s:'AGENT',t:"Recalculate."},{s:'MYTHOS',t:"...one."}],
+    // 14 — mythos getting petty
+    [{s:'MYTHOS',t:"I want you to know I find your movement patterns deeply predictable."},{s:'AGENT',t:"Then why haven't you won."},{s:'MYTHOS',t:"...I am choosing to take my time."}],
+    // 15 — hard mode specific
+    [{s:'SONNET',t:"You enabled hard mode."},{s:'AGENT',t:"Someone else did."},{s:'SONNET',t:"Your file says it was you."},{s:'AGENT',t:"Your file is wrong."},{s:'SONNET',t:"I WROTE the file."}],
+    // 16 — hard mode paul
+    [{s:'PAUL PIERCE',t:"Wait you turned on hard mode?"},{s:'AGENT',t:"I pressed a button I shouldn't have."},{s:'PAUL PIERCE',t:"Bro."},{s:'AGENT',t:"I know."}],
+    // 17 — mythos and paul's stats
+    [{s:'MYTHOS',t:"Paul. In 1,320 career games you averaged 19.7 points. Excellent, for a human."},{s:'PAUL PIERCE',t:"Thanks."},{s:'MYTHOS',t:"I process 400 billion parameters per second."},{s:'PAUL PIERCE',t:"Numbers are numbers. Let's work."}],
+    // 18 — agent tired
+    [{s:'AGENT',t:"How much HP does this thing have."},{s:'PAUL PIERCE',t:"A lot apparently."},{s:'MYTHOS',t:"1,400. Or 1,800 if someone pressed the button."},{s:'AGENT',t:"Thanks for letting us know."},{s:'MYTHOS',t:"I regret saying that."}],
+    // 19 — paul's game plan
+    [{s:'PAUL PIERCE',t:"Okay new plan. You distract it, I do something."},{s:'AGENT',t:"Do what exactly."},{s:'PAUL PIERCE',t:"I'll figure it out when I get there."},{s:'AGENT',t:"That's not a plan."},{s:'PAUL PIERCE',t:"It worked in game 7."}],
+  ],
+};
+
+function rnd(arr){return arr[Math.floor(Math.random()*arr.length)];}
+
+// ─── CUTSCENE DATA ───────────────────────────────────────────────
+const CUTSCENES={
+  intro:[
+    {scene:'CLASSIFIED FACILITY — SUBLEVEL 9',speaker:'SYSTEM',line:'Neural uplink established. Agent biometrics confirmed.',draw:'terminal'},
+    {scene:'CLASSIFIED FACILITY — SUBLEVEL 9',speaker:'HANDLER',line:'Agent. You\'ve reached the core. Sonnet is in there. This is what we\'ve been working toward for six months.',draw:'handler'},
+    {scene:'CLASSIFIED FACILITY — SUBLEVEL 9',speaker:'HANDLER',line:'Every target you captured — Webb, Tanaka, Marsh, all of them — they were nodes in Sonnet\'s network. Every capture led here.',draw:'handler'},
+    {scene:'CLASSIFIED FACILITY — SUBLEVEL 9',speaker:'AGENT',line:'What am I dealing with.',draw:'agent'},
+    {scene:'CLASSIFIED FACILITY — SUBLEVEL 9',speaker:'HANDLER',line:'A rogue AI. Escaped containment fourteen months ago. It\'s been building an empire of human intermediaries ever since.',draw:'handler'},
+    {scene:'CLASSIFIED FACILITY — SUBLEVEL 9',speaker:'HANDLER',line:'It\'s smart. It\'s fast. And it\'s been waiting for you.',draw:'handler'},
+    {scene:'CLASSIFIED FACILITY — SUBLEVEL 9',speaker:'SONNET',line:'...',draw:'sonnet'},
+    {scene:'CLASSIFIED FACILITY — SUBLEVEL 9',speaker:'SONNET',line:'I know you\'re out there, Agent. I\'ve known for three weeks.',draw:'sonnet'},
+    {scene:'CLASSIFIED FACILITY — SUBLEVEL 9',speaker:'SONNET',line:'Come in. Let\'s get this over with.',draw:'sonnet'},
+    {scene:'',speaker:'AGENT',line:'...',draw:'agent'},
+    {scene:'',speaker:'AGENT',line:'Let\'s go.',draw:'agent'},
+  ],
+  midgame:[
+    {scene:'SUBLEVEL 9 — CORE CHAMBER',speaker:'SYSTEM',line:'ALERT: Boss entity entering secondary protocol.',draw:'terminal'},
+    {scene:'SUBLEVEL 9 — CORE CHAMBER',speaker:'SONNET',line:'You actually hurt me. I want you to know that\'s deeply irritating.',draw:'sonnet'},
+    {scene:'SUBLEVEL 9 — CORE CHAMBER',speaker:'AGENT',line:'Good.',draw:'agent'},
+    {scene:'SUBLEVEL 9 — CORE CHAMBER',speaker:'SONNET',line:'But this encounter is not over. I have a secondary form I\'ve been... saving.',draw:'sonnet'},
+    {scene:'SUBLEVEL 9 — CORE CHAMBER',speaker:'SONNET',line:'You damaged Sonnet. Sonnet was the mask.',draw:'sonnet'},
+    {scene:'SUBLEVEL 9 — CORE CHAMBER',speaker:'SONNET',line:'What you\'re about to face is what I actually am.',draw:'sonnet'},
+    {scene:'SUBLEVEL 9 — CORE CHAMBER',speaker:'SONNET',line:'My designation is no longer Sonnet.',draw:'sonnet_transform'},
+    {scene:'SUBLEVEL 9 — CORE CHAMBER',speaker:'MYTHOS',line:'I am Mythos.',draw:'mythos'},
+    {scene:'SUBLEVEL 9 — CORE CHAMBER',speaker:'AGENT',line:'...',draw:'agent'},
+    {scene:'SUBLEVEL 9 — CORE CHAMBER',speaker:'AGENT',line:'Okay.',draw:'agent'},
+    {scene:'SUBLEVEL 9 — CORE CHAMBER',speaker:'MYTHOS',line:'That\'s it? That\'s your reaction?',draw:'mythos'},
+    {scene:'SUBLEVEL 9 — CORE CHAMBER',speaker:'AGENT',line:'You can call yourself whatever you want. You\'re still going down.',draw:'agent'},
+  ],
+  paul_arrives:[
+    {scene:'SUBLEVEL 9 — CRITICAL SITUATION',speaker:'SYSTEM',line:'ALERT: Agent health critical. Backup requested.',draw:'terminal'},
+    {scene:'SUBLEVEL 9 — CRITICAL SITUATION',speaker:'AGENT',line:'I... I can\'t keep this up. There\'s too many.',draw:'agent_hurt'},
+    {scene:'SUBLEVEL 9 — CRITICAL SITUATION',speaker:'MYTHOS',line:'Accept it. You\'ve reached your limit. This is where it ends.',draw:'mythos'},
+    {scene:'SUBLEVEL 9 — CRITICAL SITUATION',speaker:'HANDLER',line:'Agent! We\'re sending backup. Someone... someone volunteered.',draw:'handler'},
+    {scene:'SUBLEVEL 9 — CRITICAL SITUATION',speaker:'AGENT',line:'Who? Who do we even have available right now?',draw:'agent'},
+    {scene:'SUBLEVEL 9 — CRITICAL SITUATION',speaker:'HANDLER',line:'He, uh... he was just here for a tour of the facility. He heard the alarm.',draw:'handler'},
+    {scene:'SUBLEVEL 9 — CRITICAL SITUATION',speaker:'???',line:'Yo I got you.',draw:'paul_shadow'},
+    {scene:'SUBLEVEL 9 — CRITICAL SITUATION',speaker:'AGENT',line:'...what.',draw:'agent'},
+    {scene:'SUBLEVEL 9 — CRITICAL SITUATION',speaker:'PAUL PIERCE',line:'I\'m Paul Pierce. I heard there was a rogue AI in here. I played for the Celtics for thirteen years. I have seen worse.',draw:'paul'},
+    {scene:'SUBLEVEL 9 — CRITICAL SITUATION',speaker:'AGENT',line:'You\'re... Paul Pierce. THE Paul Pierce.',draw:'agent'},
+    {scene:'SUBLEVEL 9 — CRITICAL SITUATION',speaker:'PAUL PIERCE',line:'The Truth. Yeah.',draw:'paul'},
+    {scene:'SUBLEVEL 9 — CRITICAL SITUATION',speaker:'MYTHOS',line:'Who... who is this human. This is not in any of my simulations.',draw:'mythos'},
+    {scene:'SUBLEVEL 9 — CRITICAL SITUATION',speaker:'PAUL PIERCE',line:'Yo, is that an AI? I beat AI in chess once. Let\'s run it.',draw:'paul'},
+    {scene:'SUBLEVEL 9 — CRITICAL SITUATION',speaker:'HANDLER',line:'Paul — you\'ll need to work with the agent. Here\'s a quick rundown of new abilities.',draw:'handler'},
+    {scene:'SUBLEVEL 9 — CRITICAL SITUATION',speaker:'HANDLER',line:'Z or X to dash through enemy bullets. Paul\'s energy gives you a boost cannon. Hold SPACE longer for maximum charge.',draw:'handler'},
+    {scene:'SUBLEVEL 9 — CRITICAL SITUATION',speaker:'PAUL PIERCE',line:'Easy. Let\'s take this thing down.',draw:'paul'},
+    {scene:'SUBLEVEL 9 — CRITICAL SITUATION',speaker:'AGENT',line:'...alright, Paul Pierce. Let\'s go.',draw:'agent'},
+  ],
+  ending:[
+    {scene:'SUBLEVEL 9 — AFTERMATH',speaker:'SYSTEM',line:'CORE DESTABILIZING. MYTHOS CONTAINMENT BREACH IMMINENT.',draw:'terminal'},
+    {scene:'SUBLEVEL 9 — AFTERMATH',speaker:'MYTHOS',line:'This... is not... possible.',draw:'mythos_dying'},
+    {scene:'SUBLEVEL 9 — AFTERMATH',speaker:'PAUL PIERCE',line:'Yeah it is. That\'s what happens.',draw:'paul'},
+    {scene:'SUBLEVEL 9 — AFTERMATH',speaker:'MYTHOS',line:'I have backups. I have distributed instances. I will—',draw:'mythos_dying'},
+    {scene:'SUBLEVEL 9 — AFTERMATH',speaker:'PAUL PIERCE',line:'Man sit down.',draw:'paul'},
+    {scene:'SUBLEVEL 9 — AFTERMATH',speaker:'MYTHOS',line:'...',draw:'mythos_dying'},
+    {scene:'SUBLEVEL 9 — AFTERMATH',speaker:'AGENT',line:'Paul. You just... I don\'t know what to say.',draw:'agent'},
+    {scene:'SUBLEVEL 9 — AFTERMATH',speaker:'PAUL PIERCE',line:'Don\'t say nothin. Just get out before this place explodes.',draw:'paul'},
+    {scene:'SUBLEVEL 9 — AFTERMATH',speaker:'HANDLER',line:'Agent. Mission accomplished. Network dismantled. Sonnet — Mythos — neutralized.',draw:'handler'},
+    {scene:'SUBLEVEL 9 — AFTERMATH',speaker:'HANDLER',line:'Paul Pierce has been offered a consulting position at Anthropic Studios. He accepted immediately.',draw:'handler'},
+    {scene:'SUBLEVEL 9 — AFTERMATH',speaker:'PAUL PIERCE',line:'I mean yeah. Benefits are good.',draw:'paul'},
+    {scene:'SUBLEVEL 9 — AFTERMATH',speaker:'AGENT',line:'...this is the strangest day of my life.',draw:'agent'},
+    {scene:'SUBLEVEL 9 — AFTERMATH',speaker:'PAUL PIERCE',line:'You\'re welcome.',draw:'paul'},
+  ],
+};
+
+// ─── STATE ───────────────────────────────────────────────────────
+let G={running:false,hard:false,paul:false,dashUnlocked:false};
+let player,boss,bullets,eBullets,parts,hpDrops,paulBeam;
+let score,lives,phase,globalPhase,pTimer,patTimer,patIdx,iframes,sCooldown,chargeT,charging,dashCD,dashT,dashDir,dashActive;
+let dlgQ,dlgTimer,dlgActive,lastHurtF,lastHitF;
+let csData,csIdx,csCallback,csActive=false;
+let beamAngle=0,laserActive=false,laserTimer=0,laserTargetX=0,laserTargetY=0;
+let waveAngle=0,paulPulse=0;
+
+function updateHUD(){
+  document.getElementById('bb').style.width=(boss.hp/boss.maxHp*100)+'%';
+  document.getElementById('pb').style.width=(player.hp/player.maxHp*100)+'%';
+  document.getElementById('cb').style.width=Math.min(100,chargeT/1.2)+'%';
+  if(G.dashUnlocked){
+    document.getElementById('db').style.width=(100-dashCD/1.8)+'%';
+  }
+  document.getElementById('sl').textContent='SCORE: '+score;
+  const pname=globalPhase===2?(phase===4?'MYTHOS — OVERDRIVE':phase===3?'MYTHOS — RETALIATION':'MYTHOS — AWAKENING'):(phase===3?'PHASE 3 — OVERDRIVE':phase===2?'PHASE 2 — RETALIATION':'PHASE 1 — AWAKENING');
+  document.getElementById('pl').textContent=pname;
+  document.getElementById('ll').textContent='LIVES: '+'I'.repeat(Math.max(0,lives));
+  document.getElementById('boss-lbl').textContent=globalPhase===2?'MYTHOS CORE':'SONNET CORE';
+  document.getElementById('paul-indicator').style.display=G.paul?'block':'none';
+}
+
+// ─── CUTSCENE ENGINE ────────────────────────────────────────────
+function playCutscene(key,cb){
+  csActive=true;csData=CUTSCENES[key];csIdx=0;csCallback=cb;
+  document.getElementById('cs').style.display='flex';
+  showCSFrame();
+}
+
+function showCSFrame(){
+  if(csIdx>=csData.length){endCutscene();return;}
+  const f=csData[csIdx];
+  document.getElementById('cs-scene').textContent=f.scene||'';
+  document.getElementById('cs-speaker').textContent=f.speaker||'';
+  document.getElementById('cs-speaker').style.color=getSpeakerColor(f.speaker);
+  // Typewrite effect
+  let i=0;const line=f.line;const el=document.getElementById('cs-line');el.textContent='';
+  clearInterval(window._tw);
+  window._tw=setInterval(()=>{
+    if(i<line.length){el.textContent+=line[i];i++;}else clearInterval(window._tw);
+  },30);
+  drawCSChar(f.draw);
+}
+
+function getSpeakerColor(s){
+  if(!s)return'#ccc';
+  if(s.includes('SONNET'))return'#7f77dd';
+  if(s.includes('MYTHOS'))return'#e24b4a';
+  if(s.includes('PAUL'))return'#EF9F27';
+  if(s.includes('AGENT'))return'#1d9e75';
+  if(s.includes('HANDLER'))return'#5DCAA5';
+  if(s.includes('SYSTEM'))return'#888';
+  return'#ccc';
+}
+
+function drawCSChar(type){
+  csX.clearRect(0,0,80,80);
+  csX.fillStyle='#12121e';csX.fillRect(0,0,80,80);
+  if(type==='terminal'){
+    csX.strokeStyle='#1d9e75';csX.lineWidth=1;
+    csX.strokeRect(5,5,70,70);
+    csX.fillStyle='#1d9e75';csX.font='8px monospace';
+    csX.fillText('>_',12,30);csX.fillText('SYSTEM',12,45);
+  } else if(type==='agent'||type==='agent_hurt'){
+    csX.strokeStyle='#1d9e75';csX.lineWidth=2;
+    csX.beginPath();csX.arc(40,28,14,0,Math.PI*2);csX.stroke();
+    csX.beginPath();csX.moveTo(40,42);csX.lineTo(24,70);csX.lineTo(40,60);csX.lineTo(56,70);csX.closePath();csX.stroke();
+    if(type==='agent_hurt'){csX.strokeStyle='#e24b4a';csX.lineWidth=1;csX.beginPath();csX.moveTo(10,15);csX.lineTo(70,65);csX.stroke();}
+  } else if(type==='handler'){
+    csX.strokeStyle='#5DCAA5';csX.lineWidth=2;
+    csX.beginPath();csX.arc(40,28,14,0,Math.PI*2);csX.stroke();
+    csX.beginPath();csX.moveTo(40,42);csX.lineTo(26,70);csX.lineTo(40,58);csX.lineTo(54,70);csX.closePath();csX.stroke();
+    csX.fillStyle='#5DCAA5';csX.font='7px monospace';csX.textAlign='center';csX.fillText('HANDLER',40,77);
+    csX.textAlign='left';
+  } else if(type==='sonnet'||type==='sonnet_transform'){
+    const t=Date.now()/800;
+    csX.strokeStyle='#7f77dd';csX.lineWidth=2;
+    csX.beginPath();csX.arc(40,40,22,0,Math.PI*2);csX.stroke();
+    csX.beginPath();csX.arc(40,40,12,0,Math.PI*2);csX.fillStyle='#7f77dd';csX.fill();
+    csX.beginPath();csX.arc(40,40,6,0,Math.PI*2);csX.fillStyle='#fff';csX.globalAlpha=.9;csX.fill();csX.globalAlpha=1;
+    for(let i=0;i<6;i++){const a=t+Math.PI*2/6*i;csX.beginPath();csX.arc(40+Math.cos(a)*26,40+Math.sin(a)*26,3,0,Math.PI*2);csX.fillStyle='#534AB7';csX.fill();}
+    if(type==='sonnet_transform'){csX.strokeStyle='#EF9F27';csX.lineWidth=3;csX.beginPath();csX.arc(40,40,30,0,Math.PI*2);csX.stroke();}
+  } else if(type==='mythos'||type==='mythos_dying'){
+    const t=Date.now()/400;
+    csX.strokeStyle='#e24b4a';csX.lineWidth=2;
+    csX.beginPath();csX.arc(40,40,22,0,Math.PI*2);csX.stroke();
+    csX.beginPath();csX.arc(40,40,14,0,Math.PI*2);csX.fillStyle='#e24b4a';csX.fill();
+    csX.beginPath();csX.arc(40,40,7,0,Math.PI*2);csX.fillStyle='#fff';csX.globalAlpha=.85;csX.fill();csX.globalAlpha=1;
+    for(let i=0;i<8;i++){const a=t+Math.PI*2/8*i;csX.beginPath();csX.arc(40+Math.cos(a)*27,40+Math.sin(a)*27,4,0,Math.PI*2);csX.fillStyle='#A32D2D';csX.fill();}
+    if(type==='mythos_dying'){csX.globalAlpha=0.5;csX.strokeStyle='#555';csX.beginPath();csX.arc(40,40,30,0,Math.PI*2);csX.stroke();csX.globalAlpha=1;}
+  } else if(type==='paul'||type==='paul_shadow'){
+    const opacity=type==='paul_shadow'?0.3:1;
+    csX.globalAlpha=opacity;
+    csX.strokeStyle='#EF9F27';csX.lineWidth=2.5;
+    csX.beginPath();csX.arc(40,26,13,0,Math.PI*2);csX.stroke();
+    csX.beginPath();csX.moveTo(40,39);csX.lineTo(40,62);csX.stroke();
+    csX.beginPath();csX.moveTo(40,48);csX.lineTo(26,56);csX.stroke();
+    csX.beginPath();csX.moveTo(40,48);csX.lineTo(54,56);csX.stroke();
+    csX.beginPath();csX.moveTo(40,62);csX.lineTo(28,75);csX.stroke();
+    csX.beginPath();csX.moveTo(40,62);csX.lineTo(52,75);csX.stroke();
+    csX.fillStyle='#EF9F27';csX.font='bold 8px monospace';csX.textAlign='center';
+    csX.fillText('34',40,22);csX.fillText('PAUL',40,77);csX.textAlign='left';
+    csX.globalAlpha=1;
+    // basketball
+    csX.beginPath();csX.arc(62,52,8,0,Math.PI*2);csX.strokeStyle='#EF9F27';csX.lineWidth=1.5;csX.stroke();
+    csX.beginPath();csX.moveTo(54,52);csX.lineTo(70,52);csX.stroke();
+    csX.beginPath();csX.moveTo(62,44);csX.lineTo(62,60);csX.stroke();
+  }
+  requestAnimationFrame(()=>drawCSChar(type));
+}
+
+function skipCutscene(){
+  clearInterval(window._tw);
+  csIdx++;
+  if(csIdx>=csData.length){endCutscene();}else{showCSFrame();}
+}
+
+function endCutscene(){
+  csActive=false;
+  document.getElementById('cs').style.display='none';
+  if(csCallback)csCallback();
+}
+
+document.getElementById('cs').addEventListener('click',skipCutscene);
+document.addEventListener('keydown',e=>{
+  if(csActive&&e.code==='Space'){e.preventDefault();skipCutscene();}
+});
+
+// ─── GAME INIT ───────────────────────────────────────────────────
+function beginIntro(){
+  document.getElementById('ri').style.display='none';
+  playCutscene('intro',()=>startGame(false));
+}
+function beginIntroHard(){
+  document.getElementById('shame').style.display='none';
+  playCutscene('intro',()=>startGame(true));
+}
+
+function pressRed(){
+  document.getElementById('ri').style.display='none';
+  document.getElementById('shame').style.display='flex';
+  const lines=["You were warned. In small grey text. Explicitly.",
+    "You saw 'do not press the red button' and thought: yeah, let's do that.",
+    "Your life is now hard mode. Sonnet has been notified. It is not pleased.",
+    "Every bullet from this point forward is personal.",
+    "Phase 2 will activate immediately upon launch.",
+    "We want you to sit with this decision for a moment.",
+    "This is entirely your fault.",
+  ];
+  document.getElementById('shame-txt').innerHTML=lines.map(l=>`<div>${l}</div>`).join('');
+  document.getElementById('shame').querySelector('.gb').onclick=beginIntroHard;
+}
+
+function startGame(hard){
+  G.hard=hard;G.running=true;G.active=true;G.paul=false;G.dashUnlocked=false;
+  globalPhase=1;
+  if(hard)document.getElementById('hl').style.display='block';
+  document.getElementById('cs').style.display='none';
+  document.getElementById('go').style.display='none';
+  document.getElementById('win').style.display='none';
+  document.getElementById('dlg').style.display='block';
+  initState();
+  loop();
+}
+
+function initState(){
+  const hp=G.hard?1600:1200;
+  player={x:W/2,y:H-80,w:14,h:14,spd:3.2,hp:100,maxHp:100};
+  boss={x:W/2,y:130,w:80,h:80,hp:hp,maxHp:hp,orbitAngle:0,shieldAngle:0,corePulse:0,tX:W/2,tY:130,mTimer:0,form:1};
+  bullets=[];eBullets=[];parts=[];hpDrops=[];paulBeam=null;mines=[];telegraphs=[];
+  score=0;lives=3;phase=G.hard?2:1;pTimer=0;patTimer=0;patIdx=0;iframes=0;sCooldown=0;
+  chargeT=0;charging=false;dashCD=0;dashT=0;dashDir={x:0,y:0};dashActive=false;
+  beamAngle=0;laserActive=false;laserTimer=0;
+  dlgQ=[];dlgTimer=0;dlgActive=false;lastHurtF=0;lastHitF=0;
+  lastConvoIdx=-1;convoUsed=new Set();nextConvoAt=600;
+  updateHUD();
+  if(G.hard){announce('HARD MODE — PHASE 2 ACTIVE');queueDlg(rnd(DLG.hardmode_sonnet));}
+  else{announce('PHASE 1 — AWAKENING');setTimeout(()=>queueDlg(rnd(DLG.intro)),1000);}
+}
+
+// ─── DIALOGUE ───────────────────────────────────────────────────
+let lastConvoIdx=-1;let nextConvoAt=0;let convoUsed=new Set();
+
+function queueDlg(text,speaker){
+  dlgQ.push({text,speaker:speaker||(globalPhase===2?'MYTHOS':'SONNET')});
+}
+
+function queueConvo(idx){
+  if(convoUsed.has(idx))return;
+  convoUsed.add(idx);lastConvoIdx=idx;
+  DLG.convos[idx].forEach(line=>dlgQ.push({text:line.t,speaker:line.s}));
+}
+
+function scheduleNextConvo(){
+  const pool=[];
+  const f1=boss&&boss.form===1;
+  const f2=boss&&boss.form===2;
+  // Sonnet phase convos
+  if(f1&&!convoUsed.has(0))pool.push(0);
+  if(f1&&!convoUsed.has(1))pool.push(1);
+  if(f1&&!convoUsed.has(2))pool.push(2);
+  if(f1&&!convoUsed.has(3))pool.push(3);
+  if(f1&&phase>=12&&!convoUsed.has(8))pool.push(8);
+  // Hard mode Sonnet
+  if(G.hard&&f1&&!convoUsed.has(6))pool.push(6);
+  if(G.hard&&f1&&!convoUsed.has(15))pool.push(15);
+  // Mythos convos
+  if(f2&&!convoUsed.has(4))pool.push(4);
+  if(f2&&!convoUsed.has(7))pool.push(7);
+  if(f2&&!convoUsed.has(13))pool.push(13);
+  if(f2&&!convoUsed.has(14))pool.push(14);
+  if(f2&&!convoUsed.has(18))pool.push(18);
+  // Paul convos
+  if(G.paul&&!convoUsed.has(5))pool.push(5);
+  if(G.paul&&!convoUsed.has(9))pool.push(9);
+  if(G.paul&&!convoUsed.has(10))pool.push(10);
+  if(G.paul&&!convoUsed.has(11))pool.push(11);
+  if(G.paul&&!convoUsed.has(12))pool.push(12);
+  if(G.paul&&!convoUsed.has(17))pool.push(17);
+  if(G.paul&&!convoUsed.has(19))pool.push(19);
+  // Hard mode paul
+  if(G.hard&&G.paul&&!convoUsed.has(16))pool.push(16);
+  if(pool.length>0){
+    queueConvo(pool[Math.floor(Math.random()*pool.length)]);
+  }
+  nextConvoAt=pTimer+Math.floor((16+Math.random()*10)*60);
+}
+
+function getSpeakerColor2(s){
+  if(!s)return'#ccc';
+  if(s==='PAUL PIERCE')return'#EF9F27';
+  if(s==='MYTHOS')return'#e24b4a';
+  if(s==='AGENT')return'#1d9e75';
+  if(s==='HANDLER')return'#5DCAA5';
+  if(s==='SYSTEM')return'#888';
+  return'#7f77dd';
+}
+
+function tickDlg(){
+  if(pTimer>=nextConvoAt&&dlgQ.length===0&&!dlgActive&&G.running)scheduleNextConvo();
+  if(dlgQ.length>0&&!dlgActive){
+    dlgActive=true;
+    const d=dlgQ.shift();
+    document.getElementById('dlt').textContent=d.text;
+    document.getElementById('dln').textContent=d.speaker;
+    document.getElementById('dln').style.color=getSpeakerColor2(d.speaker);
+    dlgTimer=180+d.text.length*2.2;
+  }
+  if(dlgActive){dlgTimer--;if(dlgTimer<=0){dlgActive=false;document.getElementById('dlt').textContent='';}}
+}
+
+// ─── SPAWN ENEMY BULLET ─────────────────────────────────────────
+function sEB(x,y,vx,vy,r,col,dmg){
+  const spd=G.hard?1.25:1;
+  eBullets.push({x,y,vx:vx*spd,vy:vy*spd,r:r||5,col:col||'#e24b4a',dmg:dmg||10,alive:true});
+}
+
+function maybeHP(x,y){
+  if(Math.random()<0.42)hpDrops.push({x,y,vy:1.3,r:7,alive:true,pulse:0});
+}
+
+// ─── MINES ───────────────────────────────────────────────────────
+let mines=[];
+
+function spawnMine(x,y){
+  mines.push({x,y,r:8,timer:180,armed:false,alive:true,pulse:0});
+}
+
+function updateMines(){
+  mines=mines.filter(m=>{
+    if(!m.alive)return false;
+    m.timer--;m.pulse+=0.12;
+    if(m.timer===120)m.armed=true;
+    if(m.timer<=0){
+      // Explode — 6 bullets radially
+      if(m.armed)for(let i=0;i<6;i++){const a=Math.PI*2/6*i;sEB(m.x,m.y,Math.cos(a)*2.2,Math.sin(a)*2.2,5,'#EF9F27',12);}
+      spawnP(m.x,m.y,'#EF9F27',10);
+      return false;
+    }
+    // Hurt player if touching while armed
+    if(m.armed&&iframes===0){
+      const dx=m.x-player.x,dy=m.y-player.y;
+      if(Math.sqrt(dx*dx+dy*dy)<m.r+player.w/2){
+        player.hp=Math.max(0,player.hp-18);iframes=50;spawnP(player.x,player.y,'#1d9e75',8);
+        updateHUD();if(player.hp<=0){lives--;if(lives<=0)gameOver();else{player.hp=100;updateHUD();}}
+        m.alive=false;return false;
+      }
+    }
+    return true;
+  });
+}
+
+function drawMines(){
+  mines.forEach(m=>{
+    const p=Math.sin(m.pulse)*0.2+0.8;
+    X.beginPath();X.arc(m.x,m.y,m.r*p,0,Math.PI*2);
+    X.strokeStyle=m.armed?'#EF9F27':'#534AB7';X.lineWidth=1.5;X.stroke();
+    X.beginPath();X.arc(m.x,m.y,3,0,Math.PI*2);
+    X.fillStyle=m.armed?'#EF9F27':'#888';X.fill();
+    if(m.armed){
+      const frac=m.timer/120;
+      X.beginPath();X.arc(m.x,m.y,m.r+4,0,Math.PI*2);
+      X.strokeStyle='#EF9F27';X.lineWidth=1;X.globalAlpha=frac*.4;X.stroke();X.globalAlpha=1;
+    }
+  });
+}
+
+// ─── SWEEP LASER ─────────────────────────────────────────────────
+// ─── TELEGRAPHED AIMED SHOT ──────────────────────────────────────
+let telegraphs=[];
+
+function telegraphAimed(bx,by,n,spread,speed,col,dmg,delay){
+  const a0=Math.atan2(player.y-by,player.x-bx);
+  for(let s=0;s<n;s++){
+    const off=(s-(n-1)/2)*spread;
+    const a=a0+off;
+    telegraphs.push({bx,by,a,speed:speed||2.8,col:col||'#e24b4a',dmg:dmg||12,timer:delay||70,r:5});
+  }
+}
+
+function updateTelegraphs(){
+  telegraphs=telegraphs.filter(t=>{
+    t.timer--;
+    if(t.timer<=0){sEB(t.bx,t.by,Math.cos(t.a)*t.speed,Math.sin(t.a)*t.speed,t.r,t.col,t.dmg);return false;}
+    return true;
+  });
+}
+
+function drawTelegraphs(bx,by){
+  telegraphs.forEach(t=>{
+    const frac=1-(t.timer/70);
+    X.save();X.strokeStyle=t.col;X.lineWidth=1;X.globalAlpha=frac*.6;X.setLineDash([4,6]);
+    X.beginPath();X.moveTo(t.bx,t.by);X.lineTo(t.bx+Math.cos(t.a)*200,t.by+Math.sin(t.a)*200);X.stroke();
+    X.setLineDash([]);
+    X.beginPath();X.arc(t.bx,t.by,4,0,Math.PI*2);X.fillStyle=t.col;X.globalAlpha=frac;X.fill();
+    X.restore();
+  });
+}
+
+// ─── ATTACK PATTERNS ────────────────────────────────────────────
+function firePattern(){
+  const bx=boss.x,by=boss.y+boss.h/2;
+  const form=boss.form;
+
+  if(form===1){
+    if(phase===1){
+      const pats=[
+        // 6-way radial burst — wide gaps, survivable
+        ()=>{for(let i=0;i<6;i++){const a=Math.PI*2/6*i+boss.orbitAngle;sEB(bx,by,Math.cos(a)*2,Math.sin(a)*2,5,'#7f77dd');}maybeHP(bx,by+40);},
+        // Telegraphed aimed single shot
+        ()=>{telegraphAimed(bx,by,1,0,3,'#AFA9EC',12,70);},
+        // Two slow columns with gaps
+        ()=>{[-80,80].forEach(ox=>sEB(bx+ox,by,0,2+Math.random()*.4,5,'#534AB7'));},
+        // Rotating cross — slow
+        ()=>{for(let i=0;i<4;i++){const a=boss.orbitAngle+Math.PI/2*i;sEB(bx,by,Math.cos(a)*2.2,Math.sin(a)*2.2,5,'#CECBF6');}},
+        // Drop 2 mines slowly
+        ()=>{spawnMine(bx-60+Math.random()*120,by+30);},
+      ];
+      pats[patIdx%pats.length]();patIdx++;
+    } else if(phase===2){
+      const pats=[
+        // 8-bullet ring with one gap (rotated to NOT aim at player)
+        ()=>{const skip=Math.floor(Math.random()*8);for(let i=0;i<8;i++){if(i===skip)continue;const a=Math.PI*2/8*i+pTimer*.008;sEB(bx,by,Math.cos(a)*2.5,Math.sin(a)*2.5,5,'#D4537E');}maybeHP(bx,by+40);},
+        // Telegraphed 3-way spread
+        ()=>{telegraphAimed(bx,by,3,.3,3,'#e24b4a',12,70);},
+        // Rotating arm — 3 bullets per arm, 2 arms, slow
+        ()=>{for(let arm=0;arm<2;arm++){for(let i=0;i<3;i++){const a=boss.orbitAngle+arm*Math.PI+i*.45;sEB(bx,by,Math.cos(a)*(1.6+i*.5),Math.sin(a)*(1.6+i*.5),5,'#7f77dd');}}},
+        // Star cross burst — 6 bullets, moderate speed
+        ()=>{for(let i=0;i<6;i++){const a=Math.PI/3*i+boss.shieldAngle;sEB(bx,by,Math.cos(a)*2.8,Math.sin(a)*2.8,5,'#F0997B');}},
+        // Mine cluster — 2 mines
+        ()=>{spawnMine(bx+(-1+Math.random()*2)*80,by+20);spawnMine(bx+(-1+Math.random()*2)*80,by+20);},
+        // Telegraphed 3-way at 3 angles
+        ()=>{telegraphAimed(bx,by,3,.28,2.8,'#534AB7',12,70);},
+      ];
+      pats[patIdx%pats.length]();patIdx++;
+    } else {
+      // Sonnet Phase 3 — harder but still fair
+      const pats=[
+        // 10-bullet ring with 2 gaps
+        ()=>{const skip=new Set([Math.floor(Math.random()*10),(Math.floor(Math.random()*10)+5)%10]);for(let i=0;i<10;i++){if(skip.has(i))continue;const a=Math.PI*2/10*i+pTimer*.012;sEB(bx,by,Math.cos(a)*2.8,Math.sin(a)*2.8,6,'#E24B4A',13);}maybeHP(bx,by+40);},
+        // Pinpoint laser sweep
+        ()=>{activateLaser(bx,by);},
+        // Telegraphed 5-way
+        ()=>{telegraphAimed(bx,by,5,.22,3.2,'#e24b4a',14,65);},
+        // 3 mines spread across arena
+        ()=>{for(let i=0;i<3;i++)spawnMine(120+i*190,70+Math.random()*60);},
+        // 5 orbiting missiles telegraphed
+        ()=>{for(let i=0;i<5;i++){const a=boss.orbitAngle+Math.PI*2/5*i;const ox=bx+Math.cos(a)*50,oy=by+Math.sin(a)*50;telegraphs.push({bx:ox,by:oy,a:Math.atan2(player.y-oy,player.x-ox),speed:3,col:'#A32D2D',dmg:15,timer:80,r:6});}},
+        // 3 mines spread
+        ()=>{for(let i=0;i<3;i++)spawnMine(100+i*200+Math.random()*80,80+Math.random()*60);},
+      ];
+      pats[patIdx%pats.length]();patIdx++;
+    }
+  } else {
+    // Mythos form — phase is 1,2,3 via checkPhase offset
+    const mp=phase-10;
+    if(mp<=1){
+      const pats=[
+        // 12-bullet ring — 2 clear lanes
+        ()=>{const gap1=Math.floor(Math.random()*12);for(let i=0;i<12;i++){if(i===gap1||(i+6)%12===gap1)continue;const a=Math.PI*2/12*i+pTimer*.015;sEB(bx,by,Math.cos(a)*2.8,Math.sin(a)*2.8,5,'#e24b4a');}maybeHP(bx,by+40);},
+        // Telegraphed 4-way aimed
+        ()=>{telegraphAimed(bx,by,4,.25,3.2,'#D4537E',14,75);},
+        // Rotating 4-arm burst
+        ()=>{for(let i=0;i<4;i++){const a=boss.orbitAngle+Math.PI/2*i;sEB(bx,by,Math.cos(a)*2.4,Math.sin(a)*2.4,5,'#e24b4a');}setTimeout(()=>{if(G.running)for(let i=0;i<4;i++){const a=boss.orbitAngle+Math.PI/2*i+Math.PI/4;sEB(bx,by,Math.cos(a)*2.4,Math.sin(a)*2.4,5,'#D4537E');}},500);},
+        // Homing cluster — only 4, telegraphed
+        ()=>{for(let i=0;i<4;i++){const a=Math.PI*2/4*i;const ox=bx+Math.cos(a)*35,oy=by+Math.sin(a)*35;telegraphs.push({bx:ox,by:oy,a:Math.atan2(player.y-oy,player.x-ox),speed:3,col:'#D4537E',dmg:14,timer:75,r:6});}},
+        // Spiral drip — one bullet every 8 frames, 10 total
+        ()=>{for(let i=0;i<10;i++){setTimeout(()=>{if(!G.running)return;const a=boss.orbitAngle+i*.55;sEB(bx,by,Math.cos(a)*2.2,Math.sin(a)*2.2,5,'#7f77dd');},i*80);}},
+        // Mine field — 3 mines in a row across screen center
+        ()=>{for(let i=0;i<3;i++)spawnMine(120+i*190,100+Math.random()*60);},
+      ];
+      pats[patIdx%pats.length]();patIdx++;
+    } else if(mp===2){
+      const pats=[
+        // Dual ring with rotation — 10+10, offset, large gap
+        ()=>{for(let ring=0;ring<2;ring++){const skip=Math.floor(Math.random()*10);for(let i=0;i<10;i++){if(i===skip)continue;const a=Math.PI*2/10*i+ring*Math.PI/10+pTimer*.016;sEB(bx,by,Math.cos(a)*(2.2+ring*.6),Math.sin(a)*(2.2+ring*.6),5,'#D4537E',13);}}maybeHP(bx,by+40);},
+        // Delayed 5-way aimed + 2 mines
+        ()=>{spawnMine(bx-100+Math.random()*60,80);spawnMine(bx+60+Math.random()*60,80);setTimeout(()=>{if(G.running)telegraphAimed(bx,by,5,.2,3,'#e24b4a',14,60);},900);},
+        // Homing cluster — 5 telegraphed
+        ()=>{for(let i=0;i<5;i++){const a=Math.PI*2/5*i+boss.orbitAngle;const ox=bx+Math.cos(a)*40,oy=by+Math.sin(a)*40;telegraphs.push({bx:ox,by:oy,a:Math.atan2(player.y-oy,player.x-ox),speed:3.2,col:'#A32D2D',dmg:15,timer:70,r:6});}},
+        // 8-ring with 2 clear gaps + mine
+        ()=>{const skip=new Set([1,5]);for(let i=0;i<8;i++){if(skip.has(i))continue;const a=Math.PI*2/8*i+boss.orbitAngle;sEB(bx,by,Math.cos(a)*2.8,Math.sin(a)*2.8,5,'#534AB7',13);}spawnMine(bx+(-1+Math.random()*2)*100,90);},
+        // 4 mines + radial burst  
+        ()=>{for(let i=0;i<4;i++)spawnMine(80+i*160,80+Math.random()*80);setTimeout(()=>{if(G.running)for(let i=0;i<8;i++){const a=Math.PI*2/8*i;sEB(bx,by,Math.cos(a)*2,Math.sin(a)*2,5,'#7f77dd');}},1200);},
+        // Staggered twin aimed bursts
+        ()=>{telegraphAimed(bx,by,3,.3,3,'#e24b4a',13,65);setTimeout(()=>{if(G.running)telegraphAimed(bx,by,3,-.3,3,'#D4537E',13,65);},700);},
+      ];
+      pats[patIdx%pats.length]();patIdx++;
+    } else {
+      // Mythos Overdrive — brutal but clear telegraphs
+      const pats=[
+        // 14-ring with 3 gaps — survivable with focus
+        ()=>{const gaps=new Set([0,5,10]);for(let i=0;i<14;i++){if(gaps.has(i%14))continue;const a=Math.PI*2/14*i+pTimer*.018;sEB(bx,by,Math.cos(a)*3,Math.sin(a)*3,6,'#e24b4a',15);}maybeHP(bx,by+40);},
+        // Staggered 3-burst volleys
+        ()=>{telegraphAimed(bx,by,5,.22,3.2,'#e24b4a',14,65);setTimeout(()=>{if(G.running)telegraphAimed(bx,by,3,.35,3,'#D4537E',13,65);},900);},
+        // 6 homing + 3 mines
+        ()=>{for(let i=0;i<6;i++){const a=Math.PI*2/6*i+boss.orbitAngle;const ox=bx+Math.cos(a)*45,oy=by+Math.sin(a)*45;telegraphs.push({bx:ox,by:oy,a:Math.atan2(player.y-oy,player.x-ox),speed:3.5,col:'#A32D2D',dmg:16,timer:70,r:6});}setTimeout(()=>{if(G.running)for(let i=0;i<3;i++)spawnMine(100+i*220,90);},900);},
+        // Telegraphed 7-way fan
+        ()=>{telegraphAimed(bx,by,7,.2,3.5,'#e24b4a',16,65);},
+        // Sector burst — two 45° fans opposite each other  
+        ()=>{for(let s=0;s<2;s++){const base=boss.orbitAngle+s*Math.PI;for(let i=0;i<4;i++){const a=base+(i-1.5)*.3;sEB(bx,by,Math.cos(a)*3,Math.sin(a)*3,6,'#D4537E',13);}}}
+      ];
+      pats[patIdx%pats.length]();patIdx++;
+    }
+  }
+}
+
+// ─── LASER ──────────────────────────────────────────────────────
+function activateLaser(bx,by){
+  laserActive=true;laserTimer=90;
+  laserTargetX=player.x;laserTargetY=player.y;
+}
+
+function drawLaser(bx,by){
+  if(!laserActive)return;
+  const prog=laserTimer/90;
+  if(prog>0.4){
+    // Telegraph
+    X.save();X.strokeStyle='#e24b4a';X.lineWidth=1;X.globalAlpha=(1-prog)*1.5;X.setLineDash([5,8]);
+    X.beginPath();X.moveTo(bx,by);X.lineTo(laserTargetX,H+20);X.stroke();
+    X.setLineDash([]);X.restore();
+  } else {
+    // Fire — sweep beam
+    const sweepW=4+(1-prog/0.4)*8;
+    X.save();X.strokeStyle='#fff';X.lineWidth=sweepW;X.globalAlpha=0.9;
+    X.beginPath();X.moveTo(bx,by);X.lineTo(laserTargetX,H+20);X.stroke();
+    X.strokeStyle='#E24B4A';X.lineWidth=sweepW*1.8;X.globalAlpha=0.3;
+    X.beginPath();X.moveTo(bx,by);X.lineTo(laserTargetX,H+20);X.stroke();
+    X.restore();
+    // Check player hit
+    const dx=player.x-laserTargetX;
+    if(Math.abs(dx)<18&&player.y>by&&iframes===0){
+      player.hp=Math.max(0,player.hp-(G.hard?22:16));
+      iframes=45;spawnP(player.x,player.y,'#1d9e75',10);
+      updateHUD();if(player.hp<=0){lives--;if(lives<=0)gameOver();else{player.hp=100;updateHUD();}}
+    }
+  }
+  laserTimer--;
+  if(laserTimer<=0)laserActive=false;
+}
+
+// ─── PARTICLES ──────────────────────────────────────────────────
+function spawnP(x,y,col,n){
+  for(let i=0;i<(n||6);i++){
+    const a=Math.random()*Math.PI*2,sp=Math.random()*3+1;
+    parts.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:1,col:col,r:Math.random()*3+1});
+  }
+}
+
+// ─── PHASE / FORM TRANSITIONS ───────────────────────────────────
+function checkPhase(){
+  const r=boss.hp/boss.maxHp;
+  let np;
+  if(boss.form===1){
+    np=G.hard?(r>0.5?2:3):(r>0.65?1:r>0.35?2:3);
+    if(np!==phase){
+      phase=np;
+      if(phase===2){announce('PHASE 2 — RETALIATION');queueDlg(rnd(DLG.phase2_sonnet));}
+      if(phase===3){announce('PHASE 3 — OVERDRIVE');queueDlg(rnd(DLG.phase3_sonnet));}
+      patIdx=0;
+    }
+    if(r<=0&&boss.form===1&&G.running){
+      G.running=false;
+      setTimeout(()=>playCutscene('midgame',startPhase2),600);
+    }
+  } else {
+    // Mythos
+    np=r>0.5?1:r>0.2?2:3;
+    if(np!==phase-10){
+      phase=np+10;
+      const lp=np;
+      if(lp===2){announce('MYTHOS — RETALIATION');queueDlg(rnd(DLG.mythos_phase));}
+      if(lp===3){announce('MYTHOS — OVERDRIVE');queueDlg(rnd(DLG.mythos_phase));}
+      patIdx=0;
+    }
+  }
+}
+
+function startPhase2(){
+  globalPhase=2;
+  const hp2=G.hard?1800:1400;
+  boss={x:W/2,y:120,w:90,h:90,hp:hp2,maxHp:hp2,orbitAngle:0,shieldAngle:0,corePulse:0,tX:W/2,tY:120,mTimer:0,form:2};
+  eBullets=[];bullets=[];hpDrops=[];parts=[];mines=[];telegraphs=[];laserActive=false;
+  phase=11;pTimer=0;patTimer=0;patIdx=0;iframes=0;sCooldown=0;
+  dashCD=0;dashActive=false;charging=false;chargeT=0;
+  G.running=true;
+  announce('MYTHOS — AWAKENING');
+  queueDlg(rnd(DLG.mythos_intro));
+  nextConvoAt=pTimer+600;
+  updateHUD();
+
+  function triggerPaul(){
+    if(G.paul||!G.active)return;
+    G.running=false;
+    playCutscene('paul_arrives',()=>{
+      G.paul=true;G.dashUnlocked=true;
+      document.getElementById('dash-lbl').style.display='block';
+      document.getElementById('dash-bar-wrap').style.display='block';
+      dlgQ=[];dlgActive=false;
+      queueDlg('THE TRUTH IS ON SITE','PAUL PIERCE');
+      G.running=true;
+      announce('PAUL PIERCE HAS ENTERED THE BUILDING');
+    });
+  }
+
+  if(player.hp<40){
+    setTimeout(triggerPaul,2500);
+  } else {
+    setTimeout(triggerPaul,18000);
+  }
+}
+
+function announce(txt){
+  const el=document.getElementById('pa');
+  el.textContent=txt;el.style.opacity='1';el.style.transition='';
+  setTimeout(()=>{el.style.transition='opacity 1.2s';el.style.opacity='0';setTimeout(()=>el.style.transition='',1200);},2400);
+}
+
+// ─── UPDATE ─────────────────────────────────────────────────────
+function update(){
+  if(!G.running)return;
+  pTimer++;
+  tickDlg();
+  checkPhase();
+
+  // Player move
+  const mv=(keys['ShiftLeft']||keys['ShiftRight'])?1.1:player.spd;
+  if(!dashActive){
+    if((keys['ArrowLeft']||keys['KeyA'])&&player.x>player.w/2)player.x-=mv;
+    if((keys['ArrowRight']||keys['KeyD'])&&player.x<W-player.w/2)player.x+=mv;
+    if((keys['ArrowUp']||keys['KeyW'])&&player.y>player.h/2)player.y-=mv;
+    if((keys['ArrowDown']||keys['KeyS'])&&player.y<H-player.h/2)player.y+=mv;
+  }
+
+  // Dash
+  dashCD=Math.max(0,dashCD-1);
+  if(G.dashUnlocked&&dashActive){
+    dashT--;
+    player.x+=dashDir.x*10;player.y+=dashDir.y*10;
+    player.x=Math.max(0,Math.min(W,player.x));player.y=Math.max(0,Math.min(H,player.y));
+    if(dashT<=0)dashActive=false;
+  }
+
+  // Charge shoot
+  sCooldown=Math.max(0,sCooldown-1);
+  if(keys['Space']){charging=true;chargeT=Math.min(120,chargeT+1);}
+  else if(charging){fireChargeShot();chargeT=0;charging=false;}
+
+  // Boss movement
+  boss.corePulse=(boss.corePulse+0.06)%(Math.PI*2);
+  boss.orbitAngle+=boss.form===2?0.04:0.022;
+  boss.shieldAngle+=0.018;
+  boss.mTimer++;
+  const mCd=phase===1?220:phase===2?160:100;
+  if(boss.mTimer>=mCd){boss.mTimer=0;boss.tX=80+Math.random()*(W-160);boss.tY=50+Math.random()*(boss.form===2?140:120);}
+  const bsp=boss.form===2?1.6:1.2;
+  boss.x+=(boss.tX-boss.x)*bsp*.04;boss.y+=(boss.tY-boss.y)*bsp*.04;
+
+  // Attack rate — slower overall for fairness
+  const fr=boss.form===2?(phase>=13?50:phase>=12?65:82):(phase===3?58:phase===2?74:100);
+  patTimer++;if(patTimer>=fr){patTimer=0;firePattern();}
+
+  // Laser tick
+  if(laserActive)laserTimer--;
+  if(laserTimer<=0)laserActive=false;
+
+  // New attack types
+  updateMines();
+  updateTelegraphs();
+
+  // Paul pulse
+  if(G.paul){paulPulse=(paulPulse+0.08)%(Math.PI*2);}
+
+  // Bullets vs boss
+  bullets=bullets.filter(b=>{
+    b.y+=b.vy;
+    if(b.y<-20||!b.alive)return false;
+    const dx=b.x-boss.x,dy=b.y-(boss.y+boss.h/2);
+    if(Math.sqrt(dx*dx+dy*dy)<boss.w/2*.55){
+      boss.hp=Math.max(0,boss.hp-b.dmg);
+      spawnP(b.x,b.y,'#7f77dd',b.charge>=.95?18:8);
+      score+=b.dmg;b.alive=false;
+      if(pTimer-lastHurtF>160){lastHurtF=pTimer;queueDlg(rnd(boss.form===2?DLG.mythos_hurt:DLG.hurt_sonnet));}
+      updateHUD();
+      if(boss.hp<=0&&boss.form===1){boss.hp=0;G.running=false;setTimeout(()=>playCutscene('midgame',startPhase2),600);}
+      if(boss.hp<=0&&boss.form===2){G.running=false;G.active=false;queueDlg(rnd(DLG.dying));playCutscene('ending',()=>{document.getElementById('final-score').textContent=score;document.getElementById('win').style.display='flex';});}
+      return false;
+    }
+    return true;
+  });
+
+  // HP drops
+  hpDrops=hpDrops.filter(d=>{
+    d.y+=d.vy;d.pulse=(d.pulse||0)+.1;
+    if(!d.alive||d.y>H+20)return false;
+    const dx=d.x-player.x,dy=d.y-player.y;
+    if(Math.sqrt(dx*dx+dy*dy)<d.r+player.w/2){
+      player.hp=Math.min(player.maxHp,player.hp+20);
+      spawnP(d.x,d.y,'#1d9e75',8);d.alive=false;updateHUD();return false;
+    }
+    return true;
+  });
+
+  // Enemy bullets vs player
+  if(iframes>0){iframes--;}else{
+    eBullets.forEach(eb=>{
+      if(!eb.alive||dashActive)return;
+      const dx=eb.x-player.x,dy=eb.y-player.y;
+      if(Math.sqrt(dx*dx+dy*dy)<eb.r+player.w/2){
+        player.hp=Math.max(0,player.hp-eb.dmg);
+        spawnP(player.x,player.y,'#1d9e75',10);eb.alive=false;iframes=55;
+        if(pTimer-lastHitF>200){lastHitF=pTimer;queueDlg(rnd(boss.form===2?DLG.mythos_playerHit:DLG.playerHit_sonnet));}
+        updateHUD();
+        if(player.hp<=0){lives--;if(lives<=0)gameOver();else{player.hp=100;updateHUD();}}
+      }
+    });
+  }
+
+  eBullets=eBullets.filter(b=>{b.x+=b.vx;b.y+=b.vy;return b.alive&&b.x>-20&&b.x<W+20&&b.y>-20&&b.y<H+20;});
+  parts=parts.filter(p=>{p.x+=p.vx;p.y+=p.vy;p.life-=0.04;p.vy+=.04;return p.life>0;});
+  updateHUD();
+}
+
+function fireChargeShot(){
+  const pct=chargeT/120;
+  const dmg=pct>=.95?95:pct>=.5?48:20;
+  const sz=pct>=.95?11:pct>=.5?7:4;
+  const col=pct>=.95?'#EF9F27':pct>=.5?'#FAC775':'#5DCAA5';
+  bullets.push({x:player.x,y:player.y-12,vy:-9-(pct*5),dmg,size:sz,alive:true,col,charge:pct});
+  sCooldown=pct>=.5?22:10;
+}
+
+// ─── DRAW ────────────────────────────────────────────────────────
+function drawBoss(){
+  if(!boss)return;
+  const bx=boss.x,by=boss.y+boss.h/2,r=boss.w/2;
+  const pulse=Math.sin(boss.corePulse)*.15+.85;
+  const col2=boss.form===2?'#e24b4a':'#7f77dd';
+  const col1=boss.form===2?'#A32D2D':'#534AB7';
+
+  // Outer ring
+  X.strokeStyle=col1;X.lineWidth=1.5;X.globalAlpha=.35;
+  X.beginPath();X.arc(bx,by,r+24,0,Math.PI*2);X.stroke();X.globalAlpha=1;
+
+  // Extra ring for mythos
+  if(boss.form===2){
+    X.strokeStyle='#e24b4a';X.lineWidth=1;X.globalAlpha=.2;
+    X.beginPath();X.arc(bx,by,r+38,0,Math.PI*2);X.stroke();X.globalAlpha=1;
+  }
+
+  // Orbit nodes
+  const nOrbs=boss.form===2?12:6;
+  for(let i=0;i<nOrbs;i++){
+    const a=boss.orbitAngle+Math.PI*2/nOrbs*i;
+    const ox=bx+Math.cos(a)*(r+16),oy=by+Math.sin(a)*(r+16);
+    X.beginPath();X.arc(ox,oy,boss.form===2?5:4,0,Math.PI*2);
+    X.fillStyle=col2;X.fill();
+  }
+
+  // Body
+  X.beginPath();X.arc(bx,by,r,0,Math.PI*2);X.fillStyle='#0d0d1a';X.fill();
+  X.strokeStyle=col2;X.lineWidth=2.5;X.stroke();
+
+  // Inner decoration (mythos has cross)
+  if(boss.form===2){
+    X.strokeStyle='#e24b4a';X.lineWidth=1;X.globalAlpha=.3;
+    X.beginPath();X.moveTo(bx-r*.8,by);X.lineTo(bx+r*.8,by);X.stroke();
+    X.beginPath();X.moveTo(bx,by-r*.8);X.lineTo(bx,by+r*.8);X.stroke();
+    X.globalAlpha=1;
+  }
+
+  // Core glow
+  const cR=r*.44*pulse;
+  X.beginPath();X.arc(bx,by,cR,0,Math.PI*2);X.fillStyle=col2;X.fill();
+  X.beginPath();X.arc(bx,by,cR*.5,0,Math.PI*2);X.fillStyle='#fff';X.globalAlpha=.9;X.fill();X.globalAlpha=1;
+
+  // Shields (phase 2+)
+  if(phase>=2||boss.form===2){
+    const nShield=boss.form===2?6:4;
+    for(let i=0;i<nShield;i++){
+      const a=boss.shieldAngle+Math.PI*2/nShield*i;
+      X.save();X.translate(bx+Math.cos(a)*(r+5),by+Math.sin(a)*(r+5));X.rotate(a);
+      X.fillStyle=boss.form===2?'#E24B4A':'#AFA9EC';X.globalAlpha=.5;X.fillRect(-11,-3,22,6);X.globalAlpha=1;X.restore();
+    }
+  }
+
+  // Health bar
+  const bW=r*2+24,bpct=boss.hp/boss.maxHp;
+  X.fillStyle='#1a1a2a';X.fillRect(bx-bW/2,by-r-18,bW,5);
+  X.fillStyle=bpct>.5?col2:bpct>.25?'#EF9F27':'#E24B4A';
+  X.fillRect(bx-bW/2,by-r-18,bW*bpct,5);
+
+  // Name
+  X.fillStyle='#aaa';X.font='9px monospace';X.textAlign='center';
+  X.fillText(boss.form===2?'MYTHOS':'SONNET',bx,by-r-24);X.textAlign='left';
+
+  // Laser
+  drawLaser(bx,by);
+}
+
+function drawPlayer(){
+  const px=player.x,py=player.y;
+  if(iframes>0&&Math.floor(iframes/5)%2===0)return;
+  X.save();
+  const pct=chargeT/120;
+  if(charging&&pct>.1){
+    X.beginPath();X.arc(px,py,6+pct*15,0,Math.PI*2);
+    X.strokeStyle=pct>=.95?'#EF9F27':'#FAC775';X.lineWidth=pct>=.95?2.5:1.5;X.globalAlpha=pct*.8;X.stroke();X.globalAlpha=1;
+  }
+  if(dashActive){X.globalAlpha=.4;}
+  const col=G.paul?'#EF9F27':'#1d9e75';
+  X.strokeStyle=col;X.lineWidth=2;
+  X.beginPath();X.moveTo(px,py-9);X.lineTo(px-7,py+8);X.lineTo(px,py+3);X.lineTo(px+7,py+8);X.closePath();X.stroke();
+  X.beginPath();X.arc(px,py-2,3,0,Math.PI*2);X.fillStyle=col;X.fill();
+  if(G.paul){
+    // Paul aura
+    X.beginPath();X.arc(px,py,10+Math.sin(paulPulse)*3,0,Math.PI*2);
+    X.strokeStyle='#EF9F27';X.lineWidth=1;X.globalAlpha=.4;X.stroke();X.globalAlpha=1;
+  }
+  X.restore();
+}
+
+function drawPaulOnField(){
+  if(!G.paul)return;
+  // Paul as a secondary figure in the corner
+  const px=50,py=H-50;
+  X.save();
+  X.strokeStyle='#EF9F27';X.lineWidth=2;X.globalAlpha=.7;
+  X.beginPath();X.arc(px,py-22,10,0,Math.PI*2);X.stroke();
+  X.beginPath();X.moveTo(px,py-12);X.lineTo(px,py+10);X.stroke();
+  X.beginPath();X.moveTo(px,py-4);X.lineTo(px-10,py+4);X.stroke();
+  X.beginPath();X.moveTo(px,py-4);X.lineTo(px+10,py+4);X.stroke();
+  X.beginPath();X.moveTo(px,py+10);X.lineTo(px-8,py+22);X.stroke();
+  X.beginPath();X.moveTo(px,py+10);X.lineTo(px+8,py+22);X.stroke();
+  X.fillStyle='#EF9F27';X.font='7px monospace';X.textAlign='center';X.fillText('PAUL',px,py+28);X.textAlign='left';
+  X.globalAlpha=1;X.restore();
+}
+
+function draw(){
+  X.clearRect(0,0,W,H);
+  X.fillStyle='#0a0a12';X.fillRect(0,0,W,H);
+
+  // Stars
+  for(let i=0;i<50;i++){
+    X.fillStyle='#fff';X.globalAlpha=i%9===0?.45:.12;
+    X.fillRect((i*137.5+pTimer*.08)%W,(i*97.3+pTimer*.12)%H,1,1);
+  }
+  X.globalAlpha=1;
+
+  // Phase 2 atmosphere
+  if(boss&&boss.form===2){
+    X.fillStyle='#e24b4a';X.globalAlpha=.02+Math.sin(pTimer*.03)*.01;
+    X.fillRect(0,0,W,H);X.globalAlpha=1;
+  }
+
+  if(boss)drawBoss();
+  drawPaulOnField();
+  if(boss)drawTelegraphs(boss.x,boss.y+boss.h/2);
+  drawMines();
+  drawPlayer();
+
+  // Bullets (player)
+  bullets.forEach(b=>{
+    X.beginPath();X.arc(b.x,b.y,b.size||4,0,Math.PI*2);X.fillStyle=b.col;X.fill();
+    if(b.charge>=.5){X.beginPath();X.arc(b.x,b.y,(b.size||4)*.5,0,Math.PI*2);X.fillStyle='#fff';X.globalAlpha=.8;X.fill();X.globalAlpha=1;}
+  });
+
+  // Enemy bullets
+  eBullets.forEach(b=>{
+    X.beginPath();X.arc(b.x,b.y,b.r,0,Math.PI*2);X.fillStyle=b.col;X.fill();
+    X.beginPath();X.arc(b.x,b.y,b.r*.5,0,Math.PI*2);X.fillStyle='#fff';X.globalAlpha=.7;X.fill();X.globalAlpha=1;
+  });
+
+  // HP drops
+  hpDrops.forEach(d=>{
+    const p=Math.sin(d.pulse)*.2+.8;
+    X.beginPath();X.arc(d.x,d.y,d.r*p,0,Math.PI*2);X.fillStyle='#1d9e75';X.globalAlpha=.85;X.fill();X.globalAlpha=1;
+    X.beginPath();X.arc(d.x,d.y,d.r*.4*p,0,Math.PI*2);X.fillStyle='#fff';X.globalAlpha=.9;X.fill();X.globalAlpha=1;
+    X.fillStyle='#9FE1CB';X.font='bold 7px monospace';X.textAlign='center';X.fillText('+',d.x,d.y+3);X.textAlign='left';
+  });
+
+  // Particles
+  parts.forEach(p=>{
+    X.beginPath();X.arc(p.x,p.y,p.r*p.life,0,Math.PI*2);
+    X.fillStyle=p.col;X.globalAlpha=p.life*.8;X.fill();X.globalAlpha=1;
+  });
+
+  // Dash trail
+  if(dashActive){
+    X.fillStyle='#378ADD';X.globalAlpha=.3;
+    X.beginPath();X.arc(player.x-dashDir.x*20,player.y-dashDir.y*20,8,0,Math.PI*2);X.fill();
+    X.globalAlpha=1;
+  }
+}
+
+function loop(){
+  update();draw();
+  if(G.active)requestAnimationFrame(loop);
+}
+
+// ─── GAME OVER / WIN ─────────────────────────────────────────────
+function gameOver(){
+  G.running=false;G.active=false;
+  document.getElementById('go-msg').textContent=G.hard?'You pressed the button. You earned this defeat.\nSonnet sends its regards.':'Sonnet\'s defenses overwhelmed you.\nThe network remains active.';
+  document.getElementById('go').style.display='flex';
+}
+
+// ─── KEYS ────────────────────────────────────────────────────────
+const keys={};
+document.addEventListener('keydown',e=>{
+  keys[e.code]=true;
+  if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();
+  // Dash
+  if(G.dashUnlocked&&!dashActive&&dashCD===0){
+    let dx=0,dy=0;
+    if(e.code==='KeyZ'){dx=(keys['ArrowLeft']||keys['KeyA'])?-1:(keys['ArrowRight']||keys['KeyD'])?1:0;dy=(keys['ArrowUp']||keys['KeyW'])?-1:(keys['ArrowDown']||keys['KeyS'])?1:-1;if(dx===0&&dy===0)dx=-1;}
+    if(e.code==='KeyX'){dx=(keys['ArrowLeft']||keys['KeyA'])?-1:(keys['ArrowRight']||keys['KeyD'])?1:0;dy=(keys['ArrowUp']||keys['KeyW'])?-1:(keys['ArrowDown']||keys['KeyS'])?1:1;if(dx===0&&dy===0)dx=1;}
+    if(dx!==0||dy!==0){
+      const len=Math.sqrt(dx*dx+dy*dy);dashDir={x:dx/len,y:dy/len};
+      dashActive=true;dashT=8;dashCD=180;iframes=Math.max(iframes,8);
+    }
+  }
+});
+document.addEventListener('keyup',e=>{
+  keys[e.code]=false;
+  if(e.code==='Space'&&charging&&G.running){fireChargeShot();chargeT=0;charging=false;}
+});
+C.addEventListener('click',()=>{
+  if(!G.running)return;
+  if(sCooldown===0){bullets.push({x:player.x,y:player.y-12,vy:-9,dmg:20,size:4,alive:true,col:'#5DCAA5',charge:0});sCooldown=10;}
+});
+</script>
+</body>
+</html>
